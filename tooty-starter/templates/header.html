@@ -1,0 +1,10 @@
+<div class="starter-wrap starter-fade">
+  <header class="starter-hero">
+    <p class="starter-eyebrow">{{site.name}}</p>
+    <h1>{{theme.hero_title or site.name}}</h1>
+    <p class="starter-lede">{{theme.hero_subtitle or site.description or "Starter theme"}}</p>
+    <nav class="starter-nav">
+      <a href="{{links.main_site}}">Home</a>
+      {% if links.posts %}<a href="{{links.posts}}">Posts</a>{% endif %}
+    </nav>
+  </header>

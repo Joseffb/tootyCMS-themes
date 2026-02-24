@@ -1,0 +1,21 @@
+{{theme_header | safe}}
+<main class="starter-wrap starter-shell starter-fade starter-stack">
+  <section class="starter-card">
+    <p class="starter-kicker">Home</p>
+    <h2 class="starter-title">Built To Launch Fast</h2>
+    <p class="starter-subtitle">A clean baseline for content teams that want speed without losing structure.</p>
+    {% if links.posts %}
+    <a class="starter-cta" href="{{links.posts}}">Browse Posts <span>→</span></a>
+    {% endif %}
+  </section>
+
+  {% if newest_post %}
+  <section class="starter-card starter-featured">
+    <p class="starter-kicker">Featured</p>
+    <h3 class="starter-title"><a href="{{newest_post.href}}">{{newest_post.title}}</a></h3>
+    {% if newest_post.description %}<p class="starter-subtitle">{{newest_post.description}}</p>{% endif %}
+    <a class="starter-cta" href="{{newest_post.href}}">Read Featured <span>→</span></a>
+  </section>
+  {% endif %}
+</main>
+{{theme_footer | safe}}

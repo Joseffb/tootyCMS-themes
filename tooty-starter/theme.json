@@ -1,0 +1,30 @@
+{
+  "id": "tooty-starter",
+  "name": "Tooty Starter",
+  "description": "Clean starter theme for local testing and production customization.",
+  "version": "0.1.0",
+  "minCoreVersion": "0.2.x",
+  "templates": {
+    "home": "home.html"
+  },
+  "assets": {
+    "styles": ["style.css"],
+    "scripts": ["theme.js"]
+  },
+  "settingsFields": [
+    {
+      "key": "hero_title",
+      "label": "Hero Title",
+      "type": "text",
+      "placeholder": "Publish faster with Tooty",
+      "defaultValue": "Publish faster with Tooty"
+    },
+    {
+      "key": "hero_subtitle",
+      "label": "Hero Subtitle",
+      "type": "text",
+      "placeholder": "A starter theme for local-first testing.",
+      "defaultValue": "A starter theme for local-first testing."
+    }
+  ]
+}

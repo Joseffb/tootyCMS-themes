@@ -1,0 +1,19 @@
+{{theme_header | safe}}
+<main class="starter-wrap starter-shell starter-fade">
+  <article class="starter-card">
+    <header class="starter-article-head">
+      <p class="starter-kicker">Entry</p>
+      <h1 class="starter-title">{{post.title}}</h1>
+      {% if post.description %}<p class="starter-subtitle">{{post.description}}</p>{% endif %}
+      <div class="starter-meta-row">
+        {% if post.created_at %}<span class="starter-pill">{{post.created_at}}</span>{% endif %}
+        {% if site and site.name %}<span class="starter-pill">{{site.name}}</span>{% endif %}
+      </div>
+    </header>
+
+    <section class="starter-prose">
+      {{post.content_html | safe}}
+    </section>
+  </article>
+</main>
+{{theme_footer | safe}}

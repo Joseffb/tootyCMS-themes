@@ -1,0 +1,24 @@
+{{theme_header | safe}}
+<main class="starter-wrap starter-shell starter-fade">
+  <section class="starter-card">
+    <p class="starter-kicker">Overview</p>
+    <h2 class="starter-title">Latest Content</h2>
+    {% if posts and posts.length > 0 %}
+    <div class="grid">
+      {% for item in posts %}
+      <article class="starter-entry">
+        <h3><a href="{{item.href}}">{{item.title}}</a></h3>
+        {% if item.description %}<p class="starter-subtitle">{{item.description}}</p>{% endif %}
+        <div class="starter-meta-row">
+          {% if item.created_at %}<span class="starter-pill">{{item.created_at}}</span>{% endif %}
+          <span class="starter-pill">Read</span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No content yet.</p>
+    {% endif %}
+  </section>
+</main>
+{{theme_footer | safe}}

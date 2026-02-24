@@ -1,0 +1,20 @@
+{{theme_header | safe}}
+<main class="starter-wrap starter-shell starter-fade">
+  <section class="starter-card">
+    <p class="starter-kicker">Category</p>
+    <h2 class="starter-title">{{taxonomy_term or "Category"}}</h2>
+    {% if posts and posts.length > 0 %}
+    <div class="grid">
+      {% for item in posts %}
+      <article class="starter-entry">
+        <h3><a href="{{item.href}}">{{item.title}}</a></h3>
+        {% if item.description %}<p class="starter-subtitle">{{item.description}}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No posts for this category.</p>
+    {% endif %}
+  </section>
+</main>
+{{theme_footer | safe}}
