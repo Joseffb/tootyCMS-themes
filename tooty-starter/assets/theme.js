@@ -9,7 +9,23 @@
       .replace(/"/g, "&quot;");
   }
 
+  async function ensureBridgeAuth() {
+    try {
+      if (window.__tootyFrontendAuth?.ready && window.__tootyFrontendAuth?.token) {
+        return window.__tootyFrontendAuth;
+      }
+      const resolver = window.__tootyResolveFrontendAuth;
+      if (typeof resolver === "function") return await resolver();
+      return window.__tootyFrontendAuth || { ready: true, token: "", user: null };
+    } catch {
+      return { ready: true, token: "", user: null };
+    }
+  }
+
   async function loadComments(siteId, contextId) {
+    const auth = await ensureBridgeAuth();
+    const headers = {};
+    if (auth?.token) headers["x-tooty-theme-bridge"] = auth.token;
     const params = new URLSearchParams({
       siteId,
       contextType: "entry",
@@ -17,7 +33,10 @@
       limit: "100",
       offset: "0",
     });
-    const response = await fetch(`/api/comments?${params.toString()}`, { credentials: "same-origin" });
+    const response = await fetch(`/api/comments?${params.toString()}`, {
+      credentials: "same-origin",
+      headers,
+    });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data?.ok) {
       throw new Error(String(data?.error || "Failed to load comments."));
@@ -29,9 +48,12 @@
   }
 
   async function createComment(siteId, contextId, body, anonymousIdentity) {
+    const auth = await ensureBridgeAuth();
+    const headers = { "Content-Type": "application/json" };
+    if (auth?.token) headers["x-tooty-theme-bridge"] = auth.token;
     const response = await fetch("/api/comments", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       credentials: "same-origin",
       body: JSON.stringify({
         siteId,
@@ -54,30 +76,22 @@
     const siteId = String(block.dataset.siteId || "").trim();
     const contextId = String(block.dataset.contextId || "").trim();
     if (!siteId || !contextId) return;
+    const itemTemplate =
+      String(block.querySelector("[data-comments-item-template]")?.innerHTML || "").trim() ||
+      `<article class="starter-comment-item"><header>[[display_name]]<time>[[created_at]]</time></header><p>[[body]]</p></article>`;
+    const formTemplate =
+      String(block.querySelector("[data-comments-form-template]")?.innerHTML || "").trim() ||
+      `<form class="starter-comments-form" data-comments-form><label data-comment-field="author-name" style="display:none"><span>Display Name</span><input name="authorName" maxlength="120" placeholder="Display Name" /></label><label data-comment-field="author-email" style="display:none"><span>Email (never shown)</span><input name="authorEmail" type="email" maxlength="320" placeholder="Email (never shown)" /></label><textarea name="body" rows="4" maxlength="2000" placeholder="Write a comment..."></textarea><div class="starter-comments-actions"><button type="submit">Post Comment</button><span data-comments-status></span></div></form>`;
     block.dataset.commentsReady = "1";
 
     block.innerHTML = `
       <div class="starter-comments-card">
         <h3 class="starter-comments-title">Comments</h3>
-        <p class="starter-comments-note" data-comments-note></p>
-        <div class="starter-comments-list" data-comments-list>Loading comments...</div>
+        <p class="starter-comments-note" data-comments-note>Loading comments...</p>
+        <div class="starter-comments-list" data-comments-list></div>
       </div>
-      <div class="starter-comments-card starter-comments-compose" data-comments-compose>
-        <form class="starter-comments-form" data-comments-form>
-          <label data-comment-field="author-name" style="display:none">
-            <span>Display Name</span>
-            <input name="authorName" maxlength="120" placeholder="Display Name" />
-          </label>
-          <label data-comment-field="author-email" style="display:none">
-            <span>Email (never shown)</span>
-            <input name="authorEmail" type="email" maxlength="320" placeholder="Email (never shown)" />
-          </label>
-          <textarea name="body" rows="4" maxlength="2000" placeholder="Write a comment..."></textarea>
-          <div class="starter-comments-actions">
-            <button type="submit">Post Comment</button>
-            <span data-comments-status></span>
-          </div>
-        </form>
+      <div class="starter-comments-card starter-comments-compose" data-comments-compose style="display:none">
+        ${formTemplate}
       </div>
     `;
 
@@ -92,18 +106,22 @@
     const emailInput = form?.querySelector("input[name='authorEmail']");
     const textarea = form?.querySelector("textarea");
     const submitButton = form?.querySelector("button[type='submit']");
+    let permissions = { canPostAsUser: false, canPostAnonymously: false, anonymousIdentityFields: {} };
     let submitting = false;
+    await ensureBridgeAuth();
 
     const redraw = async () => {
       if (!list) return;
       try {
         const payload = await loadComments(siteId, contextId);
         const items = payload.items;
-        const permissions = payload.permissions || {};
+        permissions = payload.permissions || permissions;
         const canViewComments = permissions.canViewComments !== false;
+        const isAuthenticated = Boolean(permissions.isAuthenticated);
         const canPostAsUser = Boolean(permissions.canPostAsUser);
         const canPostAnonymously = Boolean(permissions.canPostAnonymously);
         const canWriteComments = canPostAsUser || canPostAnonymously;
+        const requiresAnonymousIdentity = !canPostAsUser && canWriteComments && canPostAnonymously;
         const identityFields = permissions.anonymousIdentityFields || {};
 
         if (note) {
@@ -111,6 +129,8 @@
             ? "Comments are not visible for this audience."
             : canPostAsUser
               ? "You can post comments as a signed-in user."
+              : isAuthenticated && requiresAnonymousIdentity
+                ? "You are signed in, but this account cannot post as an internal user. Add name and email to post as guest."
               : canPostAnonymously
                 ? "Guests can post comments. Display name and email are required (email is never shown)."
                 : "Comments are read-only for your current access.";
@@ -121,13 +141,13 @@
           form.style.display = canWriteComments ? "" : "none";
         }
         if (nameInput instanceof HTMLInputElement) {
-          const enabled = !canPostAsUser && canWriteComments && canPostAnonymously && Boolean(identityFields.name);
+          const enabled = requiresAnonymousIdentity && Boolean(identityFields.name);
           if (nameLabel instanceof HTMLElement) nameLabel.style.display = enabled ? "" : "none";
           else nameInput.style.display = enabled ? "" : "none";
           nameInput.required = enabled;
         }
         if (emailInput instanceof HTMLInputElement) {
-          const enabled = !canPostAsUser && canWriteComments && canPostAnonymously && Boolean(identityFields.email);
+          const enabled = requiresAnonymousIdentity && Boolean(identityFields.email);
           if (emailLabel instanceof HTMLElement) emailLabel.style.display = enabled ? "" : "none";
           else emailInput.style.display = enabled ? "" : "none";
           emailInput.required = enabled;
@@ -153,15 +173,10 @@
                 "",
             );
             const displayName = displayNameRaw ? `<span>${escapeHtml(displayNameRaw)}</span>` : "";
-            return `
-              <article class="starter-comment-item">
-                <header>
-                  ${displayName}
-                  <time>${escapeHtml(createdLabel)}</time>
-                </header>
-                <p>${body}</p>
-              </article>
-            `;
+            return itemTemplate
+              .replaceAll("[[display_name]]", displayName)
+              .replaceAll("[[created_at]]", escapeHtml(createdLabel))
+              .replaceAll("[[body]]", body);
           })
           .join("");
       } catch (error) {
@@ -199,15 +214,44 @@
     }
 
     await redraw();
+    return redraw;
   }
 
   const start = () => {
+    void ensureBridgeAuth();
     const blocks = Array.from(document.querySelectorAll("[data-tooty-comments]"));
-    for (const block of blocks) void renderCommentsBlock(block);
+    const redraws = [];
+    for (const block of blocks) {
+      const result = renderCommentsBlock(block);
+      redraws.push(result);
+    }
     window.setTimeout(() => {
+      void ensureBridgeAuth();
       const blocks = Array.from(document.querySelectorAll("[data-tooty-comments]"));
       for (const block of blocks) void renderCommentsBlock(block);
     }, 0);
+    const rerenderWithBridge = async () => {
+      await ensureBridgeAuth();
+      for (const pending of redraws) {
+        try {
+          const redraw = await pending;
+          if (typeof redraw === "function") await redraw();
+        } catch {
+          // Ignore and keep UI responsive.
+        }
+      }
+    };
+    window.setTimeout(() => {
+      void rerenderWithBridge();
+    }, 250);
+    window.setTimeout(() => {
+      void rerenderWithBridge();
+    }, 1000);
+    const onAuthChanged = () => {
+      void rerenderWithBridge();
+    };
+    window.addEventListener("tooty:auth-changed", onAuthChanged);
+    window.addEventListener("tooty:bridge-auth", onAuthChanged);
   };
 
   if (document.readyState === "loading") {
