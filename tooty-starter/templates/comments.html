@@ -1,0 +1,33 @@
+<section
+  class="starter-comments-block"
+  data-tooty-comments
+  data-site-id="{{site.id}}"
+  data-context-id="{{post.id}}"
+>
+  <script type="text/template" data-comments-item-template>
+    <article class="starter-comment-item">
+      <header>
+        [[display_name]]
+        <time>[[created_at]]</time>
+      </header>
+      <p>[[body]]</p>
+    </article>
+  </script>
+  <script type="text/template" data-comments-form-template>
+    <form class="starter-comments-form" data-comments-form>
+      <label data-comment-field="author-name" style="display:none">
+        <span>Display Name</span>
+        <input name="authorName" maxlength="120" placeholder="Display Name" />
+      </label>
+      <label data-comment-field="author-email" style="display:none">
+        <span>Email (never shown)</span>
+        <input name="authorEmail" type="email" maxlength="320" placeholder="Email (never shown)" />
+      </label>
+      <textarea name="body" rows="4" maxlength="2000" placeholder="Write a comment..."></textarea>
+      <div class="starter-comments-actions">
+        <button type="submit">Post Comment</button>
+        <span data-comments-status></span>
+      </div>
+    </form>
+  </script>
+</section>

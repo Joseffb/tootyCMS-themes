@@ -15,12 +15,7 @@
       {{post.content_html | safe}}
     </section>
     {% if comments_enabled and comments_gate_enabled and post.use_comments %}
-    <section
-      class="starter-comments-block"
-      data-tooty-comments
-      data-site-id="{{site.id}}"
-      data-context-id="{{post.id}}"
-    ></section>
+    {{theme_comments | safe}}
     {% endif %}
   </article>
 </main>

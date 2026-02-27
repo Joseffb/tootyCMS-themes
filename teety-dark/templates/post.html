@@ -24,9 +24,15 @@
     <article class="post-card">
       {{ post.content_html | safe }}
     </article>
+    {% if comments_enabled and comments_gate_enabled and post.use_comments %}
+    <section
+      class="tooty-comments-block"
+      data-tooty-comments
+      data-site-id="{{site.id}}"
+      data-context-id="{{post.id}}"
+    ></section>
+    {% endif %}
   </section>
 
-  <footer class="tooty-footer">
-    Tooty Dark: mildly existential, aggressively shippable.
-  </footer>
+  {{theme_footer | safe}}
 </section>

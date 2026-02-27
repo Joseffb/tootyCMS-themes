@@ -5,9 +5,8 @@
     <p class="starter-lede">{{theme.hero_subtitle or site.description or "Starter theme"}}</p>
     <p class="starter-auth-greeting" data-theme-auth-greeting hidden></p>
     <nav class="starter-nav">
-      <a href="{{links.root}}">{{theme.site_title or site.name}}</a>
-      <a href="{{links.main_site}}">Main Site</a>
-      <a href="{{links.documentation}}">Documentation</a>
-      {% if links.posts %}<a href="{{links.posts}}">Posts</a>{% endif %}
+      {% for item in menu_items or [] %}
+      <a href="{{item.href}}" {% if item.external %}target="_blank" rel="noopener noreferrer"{% endif %}>{{item.label}}</a>
+      {% endfor %}
     </nav>
   </header>
