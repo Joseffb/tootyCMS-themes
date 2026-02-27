@@ -12,17 +12,6 @@
       "directory": "teety-dark"
     },
     {
-      "id": "tooty-dark",
-      "name": "Tooty Dark",
-      "description": "Dark-mode personality satire: brooding, dry, self-aware, and still shipping.",
-      "version": "0.1.0",
-      "minCoreVersion": "0.1.x",
-      "website": null,
-      "developer": null,
-      "distribution": null,
-      "directory": "tooty-dark"
-    },
-    {
       "id": "tooty-light",
       "name": "Tooty Light",
       "description": "Warm pastel beige with playful orange hover accents.",
