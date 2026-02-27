@@ -5,7 +5,8 @@
     <p class="starter-lede">{{theme.hero_subtitle or site.description or "Starter theme"}}</p>
     <p class="starter-auth-greeting" data-theme-auth-greeting hidden></p>
     <nav class="starter-nav">
-      <a href="{{links.main_site}}">Home</a>
+      <a href="{{links.root}}">{{theme.site_title or site.name}}</a>
+      <a href="{{links.main_site}}">Main Site</a>
       <a href="{{links.documentation}}">Documentation</a>
       {% if links.posts %}<a href="{{links.posts}}">Posts</a>{% endif %}
     </nav>
