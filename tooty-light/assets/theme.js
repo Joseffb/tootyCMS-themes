@@ -51,6 +51,7 @@
   }
 
   renderThemeArtSlots();
-  const observer = new MutationObserver(() => renderThemeArtSlots());
-  observer.observe(document.body, { childList: true, subtree: true });
+  window.setTimeout(() => {
+    renderThemeArtSlots();
+  }, 0);
 })();

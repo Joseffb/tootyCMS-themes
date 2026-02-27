@@ -3,8 +3,10 @@
     <p class="starter-eyebrow">{{site.name}}</p>
     <h1>{{theme.hero_title or site.name}}</h1>
     <p class="starter-lede">{{theme.hero_subtitle or site.description or "Starter theme"}}</p>
+    <p class="starter-auth-greeting" data-theme-auth-greeting hidden></p>
     <nav class="starter-nav">
       <a href="{{links.main_site}}">Home</a>
+      <a href="{{links.documentation}}">Documentation</a>
       {% if links.posts %}<a href="{{links.posts}}">Posts</a>{% endif %}
     </nav>
   </header>
